@@ -1,6 +1,5 @@
 #include "Geode/loader/Log.hpp"
 #include "SoberManager.hpp"
-#include "Utils.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GameToolbox.hpp>
 #include <Shellapi.h>
@@ -207,7 +206,7 @@ HINSTANCE ShellExecuteA_h(HWND hwnd, LPCSTR lpOperation, LPCSTR lpFile, LPCSTR l
 }
 
 $on_mod(Loaded) {
-    if (sobriety::utils::isWine()) {
+    if (platform::isWine()) {
         (void) Mod::get()->hook(
             reinterpret_cast<void*>(addresser::getNonVirtual(&utils::file::pick)),
             &file_pick_h,

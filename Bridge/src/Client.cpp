@@ -87,7 +87,14 @@ void Client::onMessage(const std::string& str) {
         auto directory = directoryRes.unwrap();
 
         int fontSize = json["font-size"].asInt().unwrapOr(10);
+        auto foregroundColor = json["foreground-color"].asString().unwrapOr("FFFFFF");
+        auto backgroundColor = json["background-color"].asString().unwrapOr("000000");
+        auto infoColor = json["log-info-color"].asString().unwrapOr("3487fa");
+        auto warnColor = json["log-warn-color"].asString().unwrapOr("fffd80");
+        auto errorColor = json["log-error-color"].asString().unwrapOr("ff1d22");
+        auto debugColor = json["log-debug-color"].asString().unwrapOr("7a7a79");
+        auto traceColor = json["log-trace-color"].asString().unwrapOr("641f8f");
 
-        DrunkManager::get()->openConsole(directory, fontSize);
+        DrunkManager::get()->openConsole(directory, fontSize, foregroundColor, backgroundColor, infoColor, warnColor, errorColor, debugColor, traceColor);
     }
 }

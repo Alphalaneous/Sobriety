@@ -1,10 +1,10 @@
 #pragma once
 
-#include "Geode/utils/ZStringView.hpp"
-#include "Utils.hpp"
+#include "Singleton.hpp"
 #include <asp/fs/Path.hpp>
 #include <vector>
 #include <Geode/utils/file.hpp>
+#include <Geode/utils/ZStringView.hpp>
 #include "FileAppender.hpp"
 
 class WaitingPopup;
@@ -14,7 +14,7 @@ public:
     void startScript();
     std::string getLinuxPath(std::string_view path);
 
-    void pickFile(const std::string& startPath, geode::utils::file::PickMode mode, bool isMultiple, const std::vector<geode::utils::file::FilePickOptions::Filter>& filters, bool addAllFiles, ZStringView title = "");
+    void pickFile(const std::string& startPath, geode::utils::file::PickMode mode, bool isMultiple, const std::vector<geode::utils::file::FilePickOptions::Filter>& filters, bool addAllFiles, geode::ZStringView title = "");
     void onFilePicked(const std::vector<std::string>& items);
     void onFileCancelled();
     std::string generateExtensionString(std::vector<geode::utils::file::FilePickOptions::Filter> filters, bool addAllFiles);
@@ -28,9 +28,10 @@ public:
     std::optional<asp::fs::Path> getPath();
     std::optional<std::vector<asp::fs::Path>> getPaths();
 
-    void append(ZStringView value);
+    void append(geode::ZStringView value);
     void setConsoleColors();
     void startLogger();
+    void startColorListeners();
 
 protected:
     void createTempDir();

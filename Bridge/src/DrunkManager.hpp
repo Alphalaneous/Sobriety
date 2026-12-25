@@ -2,28 +2,29 @@
 
 #include <dbus/dbus.h>
 #include <memory>
-#include <string_view>
-#include <unordered_map>
 #include <vector>
 #include <mutex>
 #include "Utils.hpp"
 #include "FilePicker.hpp"
+#include "ZStringView.hpp"
+#include "FileAppender.hpp"
 
 class DrunkManager : public bridge::utils::Singleton<DrunkManager> {
 public:
-    void openFilePicker(const std::string& id, std::string_view title, bool multiple, bool isDirectory, std::string_view directory, std::string_view name, std::string_view filters, FilePicker::Type type);
-    void removeFilePicker(const std::string& id);
+    void openFilePicker(geode::ZStringView id, geode::ZStringView title, bool multiple, bool isDirectory, geode::ZStringView directory, geode::ZStringView name, geode::ZStringView filters, FilePicker::Type type);
+    void removeFilePicker(geode::ZStringView id);
 
-    void browseFiles(const std::string& directory);
+    void browseFiles(geode::ZStringView directory);
 
-    void onFilePicked(const std::string& id, const std::vector<std::string>& paths);
-    void onFileCancelled(const std::string& id);
+    void onFilePicked(geode::ZStringView id, const std::vector<std::string>& paths);
+    void onFileCancelled(geode::ZStringView id);
 
-    void openConsole(const std::string& directory, int fontSize);
+    void openConsole(geode::ZStringView directory, int fontSize, geode::ZStringView foregroundColor, geode::ZStringView backgroundColor, geode::ZStringView logInfoColor, geode::ZStringView logWarnColor, geode::ZStringView logErrorColor, geode::ZStringView logDebugColor, geode::ZStringView logTraceColor);
 
 protected:
     std::mutex m_filePickersMutex;
-    std::unordered_map<std::string, std::shared_ptr<FilePicker>> m_filePickers;
+    geode::utils::StringMap<std::shared_ptr<FilePicker>> m_filePickers;
+    std::shared_ptr<FileAppender> m_logAppender;
 
     bool m_consoleOpen = false;
 };

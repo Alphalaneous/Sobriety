@@ -1,3 +1,7 @@
+# 1.0.0-beta.13
+- Fix missing Trace logs
+- Fix race condition causing the console to sometimes not show at all or have the wrong colors
+
 # 1.0.0-beta.12
 - Fix a crash when closing the game
 - Minor bug fixes

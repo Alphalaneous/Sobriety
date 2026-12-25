@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 project(bridge VERSION 1.0.0)
@@ -22,5 +22,6 @@ set(USE_ZLIB OFF)
 CPMAddPackage("gh:machinezone/IXWebSocket#v11.4.6")
 CPMAddPackage("gh:geode-sdk/json@3.3.0")
 CPMAddPackage("gh:fmtlib/fmt#12.1.0")
+CPMAddPackage("gh:dankmeme01/asp2@1.6.6")
 
-target_link_libraries(${PROJECT_NAME} PRIVATE ixwebsocket mat-json fmt)
+target_link_libraries(${PROJECT_NAME} PRIVATE ixwebsocket mat-json fmt asp)

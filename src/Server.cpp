@@ -1,5 +1,6 @@
 #include "Server.hpp"
 #include "SoberManager.hpp"
+#include "Utils.hpp"
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocket.h>
 #include <ixwebsocket/IXUserAgent.h>
@@ -76,6 +77,9 @@ void Server::onMessage(const std::string& str) {
     else if (type == "debug") {
         log::debug("[Bridge]: {}", message);
     }
+    else if (type == "trace") {
+        log::trace("[Trace]: {}", message);
+    }
     else if (type == "file_picker") {
         auto status = json["status"].asString().unwrapOrDefault();
         auto idRes = json["id"].asString();
@@ -106,18 +110,22 @@ void Server::onMessage(const std::string& str) {
         }
     }
     else if (type == "connected") {
-        if (!sobriety::utils::hasConsole()) return;
+        if (!sobriety::utils::getSetting<bool, "show-platform-console", "geode.loader">()) return;
 
         auto logPath = fmt::format("/tmp/{}/console.ansi", Mod::get()->getID());
         
         matjson::Value json;
         json["type"] = "console";
         json["directory"] = logPath;
-        json["font-size"] = sobriety::utils::getFontSize();
+        json["font-size"] = sobriety::utils::getSetting<int, "console-font-size">();
+        json["foreground-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-foreground-color">());
+        json["background-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-background-color">());
+        json["log-info-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-info-color">());
+        json["log-warn-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-warn-color">());
+        json["log-error-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-error-color">());
+        json["log-debug-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-debug-color">());
+        json["log-trace-color"] = cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-trace-color">());
 
         Server::get()->sendMessage(json.dump());
-
-        SoberManager::get()->append("\033[2J\033[H");
-        SoberManager::get()->setConsoleColors();
     }
 }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ixwebsocket/IXWebSocketServer.h>
-#include "Utils.hpp"
+#include "Singleton.hpp"
 
 class Server : public sobriety::utils::Singleton<Server> {
 public:

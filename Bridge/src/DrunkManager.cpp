@@ -9,7 +9,7 @@
 #include <sys/wait.h>
 #include "Client.hpp"
 
-void DrunkManager::openFilePicker(const std::string& id, std::string_view title, bool multiple, bool isDirectory, std::string_view directory, std::string_view name, std::string_view filters, FilePicker::Type type) {
+void DrunkManager::openFilePicker(geode::ZStringView id, geode::ZStringView title, bool multiple, bool isDirectory, geode::ZStringView directory, geode::ZStringView name, geode::ZStringView filters, FilePicker::Type type) {
     std::shared_ptr<FilePicker> picker;
 
     {
@@ -23,14 +23,14 @@ void DrunkManager::openFilePicker(const std::string& id, std::string_view title,
     picker->openFilePicker();
 }
 
-void DrunkManager::removeFilePicker(const std::string& id) {
+void DrunkManager::removeFilePicker(geode::ZStringView id) {
     std::lock_guard<std::mutex> lock(m_filePickersMutex);
 
     m_filePickers.erase(id);
 }
 
 // opens faster than system("xdg-open...") by like 1 second
-void DrunkManager::browseFiles(const std::string& directory) {
+void DrunkManager::browseFiles(geode::ZStringView directory) {
     pid_t pid = fork();
 
     if (pid == 0) {
@@ -45,7 +45,7 @@ void DrunkManager::browseFiles(const std::string& directory) {
     }
 }
 
-void DrunkManager::onFilePicked(const std::string& id, const std::vector<std::string>& paths) {
+void DrunkManager::onFilePicked(geode::ZStringView id, const std::vector<std::string>& paths) {
     matjson::Value json;
     json["type"] = "file_picker";
     json["status"] = "picked";
@@ -62,7 +62,7 @@ void DrunkManager::onFilePicked(const std::string& id, const std::vector<std::st
     Client::get()->sendMessage(json.dump());
 }
 
-void DrunkManager::onFileCancelled(const std::string& id) {
+void DrunkManager::onFileCancelled(geode::ZStringView id) {
     matjson::Value json;
     json["type"] = "file_picker";
     json["status"] = "cancelled";
@@ -71,7 +71,7 @@ void DrunkManager::onFileCancelled(const std::string& id) {
     Client::get()->sendMessage(json.dump());
 }
 
-void DrunkManager::openConsole(const std::string& directory, int fontSize) {
+void DrunkManager::openConsole(geode::ZStringView directory, int fontSize, geode::ZStringView foregroundColor, geode::ZStringView backgroundColor, geode::ZStringView logInfoColor, geode::ZStringView logWarnColor, geode::ZStringView logErrorColor, geode::ZStringView logDebugColor, geode::ZStringView logTraceColor) {
     if (m_consoleOpen) return;
 
     if (system("which xterm > /dev/null 2>&1") != 0) {
@@ -89,8 +89,9 @@ void DrunkManager::openConsole(const std::string& directory, int fontSize) {
 
         prctl(PR_SET_PDEATHSIG, SIGTERM);
 
-        if (getppid() == 1)
+        if (getppid() == 1) {
             _exit(1);
+        }
 
         std::string fontSizeStr = std::to_string(fontSize);
 
@@ -108,6 +109,19 @@ void DrunkManager::openConsole(const std::string& directory, int fontSize) {
         perror("execlp");
         _exit(1);
     }
+
+    m_logAppender = std::make_shared<FileAppender>(directory.c_str());
+
+    m_logAppender->append(fmt::format("\033]10;#{}\007", foregroundColor));
+    m_logAppender->append(fmt::format("\033]11;#{}\007", backgroundColor));
+
+    m_logAppender->append(fmt::format("\033]4;33;#{}\007", logInfoColor));
+    m_logAppender->append(fmt::format("\033]4;229;#{}\007", logWarnColor));
+    m_logAppender->append(fmt::format("\033]4;9;#{}\007", logErrorColor));
+    m_logAppender->append(fmt::format("\033]4;243;#{}\007", logDebugColor));
+    m_logAppender->append(fmt::format("\033]4;54;#{}\007", logTraceColor));
+
+    m_logAppender->append("\033[A\033[B"); // forces a refresh
 
     m_consoleOpen = true;
 

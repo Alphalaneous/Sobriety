@@ -35,4 +35,9 @@ namespace bridge::log {
     inline void debug(fmt::format_string<Args...> str, Args&&... args) {
         logImpl("debug", str, std::forward<Args>(args)...);
     }
+
+    template <typename... Args>
+    inline void trace(fmt::format_string<Args...> str, Args&&... args) {
+        logImpl("trace", str, std::forward<Args>(args)...);
+    }
 }

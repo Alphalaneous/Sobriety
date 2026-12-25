@@ -235,13 +235,14 @@ std::optional<std::vector<asp::fs::Path>> SoberManager::getPaths() {
 
 void SoberManager::setConsoleColors() {
     if (m_logAppender) {
-        m_logAppender->append(fmt::format("\033]10;#{}\007", cc3bToHexString(sobriety::utils::getConsoleForegroundColor([this] {setConsoleColors();}))));
-        m_logAppender->append(fmt::format("\033]11;#{}\007", cc3bToHexString(sobriety::utils::getConsoleBackgroundColor([this] {setConsoleColors();}))));
+        m_logAppender->append(fmt::format("\033]10;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-foreground-color">())));
+        m_logAppender->append(fmt::format("\033]11;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-background-color">())));
 
-        m_logAppender->append(fmt::format("\033]4;33;#{}\007", cc3bToHexString(sobriety::utils::getLogInfoColor([this] {setConsoleColors();}))));
-        m_logAppender->append(fmt::format("\033]4;229;#{}\007", cc3bToHexString(sobriety::utils::getLogWarnColor([this] {setConsoleColors();}))));
-        m_logAppender->append(fmt::format("\033]4;9;#{}\007", cc3bToHexString(sobriety::utils::getLogErrorColor([this] {setConsoleColors();}))));
-        m_logAppender->append(fmt::format("\033]4;243;#{}\007", cc3bToHexString(sobriety::utils::getLogDebugColor([this] {setConsoleColors();}))));
+        m_logAppender->append(fmt::format("\033]4;33;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-info-color">())));
+        m_logAppender->append(fmt::format("\033]4;229;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-warn-color">())));
+        m_logAppender->append(fmt::format("\033]4;9;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-error-color">())));
+        m_logAppender->append(fmt::format("\033]4;243;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-debug-color">())));
+        m_logAppender->append(fmt::format("\033]4;54;#{}\007", cc3bToHexString(sobriety::utils::getSetting<ccColor3B, "console-log-trace-color">())));
     
         m_logAppender->append("\033[A\033[B"); // forces a refresh
     }
@@ -254,9 +255,10 @@ void SoberManager::append(ZStringView value) {
 }
 
 void SoberManager::startLogger() {
-    if (!sobriety::utils::hasConsole()) return;
+    if (!sobriety::utils::getSetting<bool, "show-platform-console", "geode.loader">()) return;
 
     createTempDir();
+    startColorListeners();
     FreeConsole();
     
     auto logPath = fmt::format("/tmp/{}/console.ansi", Mod::get()->getID());
@@ -268,13 +270,17 @@ void SoberManager::startLogger() {
             if (!log.m_mod->isLoggingEnabled()) return;
             if (log.m_severity < log.m_mod->getLogLevel()) return;
         }
-        if (log.m_severity < sobriety::utils::getConsoleLogLevel()) return;
+        
+        if (log.m_severity < sobriety::utils::severityFromString(sobriety::utils::getSetting<std::string, "console-log-level", "geode.loader">())) return;
 
         StringBuffer<> buffer;
-        log.formatTo(buffer, sobriety::utils::shouldLogMillisconds());
+        log.formatTo(buffer, sobriety::utils::getSetting<bool, "log-milliseconds", "geode.loader">());
 
         int color = 0;
         switch (log.m_severity) {
+            case Severity::Trace:
+                color = 54;
+                break;
             case Severity::Debug:
                 color = 243;
                 break;
@@ -298,4 +304,28 @@ void SoberManager::startLogger() {
 
         if (m_logAppender) m_logAppender->append(str);
     }).leak();
+}
+
+void SoberManager::startColorListeners() {
+    geode::listenForSettingChanges<ccColor3B>("console-foreground-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
+    geode::listenForSettingChanges<ccColor3B>("console-background-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
+    geode::listenForSettingChanges<ccColor3B>("console-log-info-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });    
+    geode::listenForSettingChanges<ccColor3B>("console-log-warn-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
+    geode::listenForSettingChanges<ccColor3B>("console-log-error-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
+    geode::listenForSettingChanges<ccColor3B>("console-log-debug-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
+    geode::listenForSettingChanges<ccColor3B>("console-log-trace-color", [this] (ccColor3B value) {
+        setConsoleColors();
+    });
 }

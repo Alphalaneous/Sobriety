@@ -1,11 +1,11 @@
 {
-	"geode": "6.0.0-beta.3",
+	"geode": "6.1.0",
 	"gd": {
 		"win": "2.2091"
 	},
 	"id": "alphalaneous.sobriety",
 	"name": "Sobriety",
-	"version": "v1.0.0-beta.12",
+	"version": "v1.0.0-beta.13",
 	"developer": "Alphalaneous",
 	"description": "No more Wine file explorer and console!",
 	"early-load": true,
@@ -16,8 +16,7 @@
 	},
 	"links": {
         "homepage": "https://linktr.ee/Alphalaneous",
-        "source": "https://github.com/Alphalaneous/Sobriety",
-        "community": "https://discord.gg/Txn2CA5dHF"
+        "source": "https://github.com/Alphalaneous/Sobriety"
     },
     "tags": [
         "enhancement", "interface"
@@ -64,6 +63,11 @@
 			"name": "Debug Log Color",
 			"type": "rgb",
 			"default": "#7a7a79"
+		},
+		"console-log-trace-color": {
+			"name": "Trace Log Color",
+			"type": "rgb",
+			"default": "#641f8f"
 		}
 	}
 }

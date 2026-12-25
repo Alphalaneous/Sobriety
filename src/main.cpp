@@ -1,21 +1,21 @@
 #include <Geode/Geode.hpp>
 #include "Server.hpp"
 #include "SoberManager.hpp"
-#include "Utils.hpp"
 
 using namespace geode::prelude;
 
 $on_game(Exiting) {
-    if (sobriety::utils::isWine()) {
+    if (platform::isWine()) {
         Server::get()->close();
     }
 }
 
 $on_mod(Loaded) {
-    if (sobriety::utils::isWine()) {
-        Server::get()->startServer();
-        SoberManager::get()->startLogger();
+    if (platform::isWine()) {
         SoberManager::get()->startScript();
+        SoberManager::get()->startLogger();
+
+        Server::get()->startServer();
     }
     else {
         (void) Mod::get()->uninstall();
@@ -23,7 +23,7 @@ $on_mod(Loaded) {
 }
 
 $on_game(Loaded) {
-    if (!sobriety::utils::isWine()) {
+    if (!platform::isWine()) {
         createQuickPopup("Windows User Detected!", "Sobriety only works on <cg>Linux</c> systems and will do nothing on <cb>Windows</c>.\nIt has been <cr>uninstalled</c>.", "OK", nullptr, nullptr);
     }
 }
